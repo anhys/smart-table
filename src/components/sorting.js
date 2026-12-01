@@ -18,7 +18,13 @@ export function initSorting(columns) {
         }
       });
     } else {
-      // @todo: #3.3 — получить выбранный режим сортировки (следующий шаг)
+      // @todo: #3.3 — получить выбранный режим сортировки
+        columns.forEach((column) => {
+        if (column.dataset.value !== 'none') {
+          field = column.dataset.field;
+          order = column.dataset.value;
+        }
+      });
     }
 
     return sortCollection(data, field, order);
