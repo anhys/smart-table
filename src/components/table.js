@@ -16,10 +16,23 @@ export function initTable(settings, onAction) {
     // @todo: #1.3 —  обработать события и вызвать onAction()
 
     const render = (data) => {
-        // @todo: #1.1 — преобразовать данные в массив строк на основе шаблона rowTemplate
-        const nextRows = [];
-        root.elements.rows.replaceChildren(...nextRows);
-    }
+    // @todo: #1.1 — преобразовать данные в массив строк на основе шаблона rowTemplate
+    const nextRows = data.map((item) => {
+    const row = cloneTemplate(rowTemplate);
+
+    Object.keys(item).forEach((key) => {
+      const cell = row.elements[key];
+      if (!cell) {
+        return; 
+      }
+      cell.textContent = item[key];
+    });
+
+    return row.container;
+    });
+
+    root.elements.rows.replaceChildren(...nextRows);
+    };
 
     return {...root, render};
 }
