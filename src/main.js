@@ -35,10 +35,9 @@ async function render(action) {
   const state = collectState(); // состояние полей из таблицы
   let query = {}; // здесь формируем параметры запроса
 
-  // Шаг 0: остальные компоненты вернём по одному
-  // result = applySearching(result, state, action);
-  // result = applyFiltering(result, state, action);
-  // result = applySorting(result, state, action);
+  // query = applySearching(query, state, action); // вернём на шаге 5
+  query = applyFiltering(query, state, action);
+  // query = applySorting(query, state, action); // вернём на шаге 6
   query = applyPagination(query, state, action); // параметры страниц — до запроса
 
   const { total, items } = await api.getRecords(query);
@@ -75,19 +74,19 @@ const applySorting = initSorting([
   sampleTable.header.elements.sortByTotal,
 ]);
 
-// Шаг 0: список продавцов придёт с сервера асинхронно, поэтому инициализацию гасим
-// const applyFiltering = initFiltering(sampleTable.filter.elements, {
-//   searchBySeller: indexes.sellers,
-// });
+const { applyFiltering, updateIndexes } = initFiltering(sampleTable.filter.elements);
 
 const appRoot = document.querySelector('#app');
 appRoot.appendChild(sampleTable.container);
 
 /**
- * Подготовка перед первой отрисовкой: индексы нужны mapRecords
+ * Подготовка перед первой отрисовкой: индексы нужны и таблице, и селекту продавцов
  */
 async function init() {
-  const indexes = await api.getIndexes(); // на шаге 4 передадим их в updateIndexes
+  const indexes = await api.getIndexes();
+  updateIndexes(sampleTable.filter.elements, {
+    searchBySeller: indexes.sellers,
+  });
 }
 
 init().then(render);

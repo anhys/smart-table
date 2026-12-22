@@ -37,6 +37,10 @@ export function initData() {
     }
 
     const response = await fetch(`${BASE_URL}/records?${nextQuery}`);
+    if (!response.ok) {
+      const message = await response.text(); // в теле ошибки сервер объясняет причину
+      throw new Error(`Сервер ответил ${response.status}: ${message}`);
+    }
     const records = await response.json();
 
     lastQuery = nextQuery;

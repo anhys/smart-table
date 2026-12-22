@@ -12,7 +12,7 @@ export const initPagination = ({ pages, fromRow, toRow, totalRows }, createPage)
   // первый этап: формируем параметры запроса до получения данных
   const applyPagination = (query, state, action) => {
     const limit = state.rowsPerPage;
-    let page = state.page;
+    let page = query.page ?? state.page; // страницу мог сбросить фильтр
 
     if (action) {
       switch (action.name) {
