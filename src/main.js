@@ -8,7 +8,6 @@ import { initSearching } from './components/searching.js';
 import { initSorting } from './components/sorting.js';
 import { initFiltering } from './components/filtering.js';
 
-// данные приходят с сервера, локальный датасет больше не нужен
 const api = initData();
 
 /**
@@ -33,15 +32,15 @@ function collectState() {
  */
 async function render(action) {
   const state = collectState(); // состояние полей из таблицы
-  let query = {}; // здесь формируем параметры запроса
+  let query = {}; // параметры запроса к серверу
 
   query = applySearching(query, state, action);
   query = applyFiltering(query, state, action);
   query = applySorting(query, state, action);
-  query = applyPagination(query, state, action); // параметры страниц — до запроса
+  query = applyPagination(query, state, action);
 
   const { total, items } = await api.getRecords(query);
-  updatePagination(total, query); // пагинатор — после ответа
+  updatePagination(total, query); // пагинатор рисуем после ответа
   sampleTable.render(items);
 }
 
@@ -80,7 +79,7 @@ const appRoot = document.querySelector('#app');
 appRoot.appendChild(sampleTable.container);
 
 /**
- * Подготовка перед первой отрисовкой: индексы нужны и таблице, и селекту продавцов
+ * Подготовка перед первой отрисовкой: справочники нужны и таблице, и селекту продавцов
  */
 async function init() {
   const indexes = await api.getIndexes();

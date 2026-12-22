@@ -7,12 +7,12 @@ export const initPagination = ({ pages, fromRow, toRow, totalRows }, createPage)
   pageSample.remove();
 
   // число страниц при последней отрисовке: нужно для действий next и last
-  let pageCount;
+  let pageCount = 1;
 
   // первый этап: формируем параметры запроса до получения данных
   const applyPagination = (query, state, action) => {
     const limit = state.rowsPerPage;
-    let page = query.page ?? state.page; // страницу мог сбросить фильтр
+    let page = query.page ?? state.page; // страницу мог сбросить поиск или фильтр
 
     if (action) {
       switch (action.name) {
@@ -31,7 +31,8 @@ export const initPagination = ({ pages, fromRow, toRow, totalRows }, createPage)
       }
     }
 
-    // добавляем параметры к query, не изменяя исходный объект
+    page = Math.max(1, page); // при пустом результате страниц нет, но номер не бывает нулевым
+
     return Object.assign({}, query, {
       limit,
       page,
@@ -49,7 +50,8 @@ export const initPagination = ({ pages, fromRow, toRow, totalRows }, createPage)
     });
     pages.replaceChildren(...pageButtons);
 
-    fromRow.textContent = (page - 1) * limit + 1;
+    const firstRow = total === 0 ? 0 : (page - 1) * limit + 1;
+    fromRow.textContent = firstRow;
     toRow.textContent = Math.min(page * limit, total);
     totalRows.textContent = total;
   };

@@ -30,7 +30,7 @@ function makeDateMask(value) {
 }
 
 export function initFiltering(elements) {
-  // заполняем выпадающие списки опциями: вызывается после получения индексов
+  // заполняем выпадающие списки опциями после получения справочников
   const updateIndexes = (elements, indexes) => {
     Object.keys(indexes).forEach((elementName) => {
       const select = elements[elementName];

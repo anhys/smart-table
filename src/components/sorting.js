@@ -1,4 +1,4 @@
-import { sortMap } from '../lib/sort.js'; // sortCollection больше не нужен
+import { sortMap } from '../lib/sort.js';
 
 export function initSorting(columns) {
   return (query, state, action) => {
@@ -6,10 +6,10 @@ export function initSorting(columns) {
     let order = null;
 
     if (action && action.name === 'sort') {
-      // запоминаем выбранный режим сортировки: следующее состояние по кругу
+      // следующее состояние по кругу: none → up → down → none
       action.dataset.value = sortMap[action.dataset.value];
-      field = action.dataset.field; // по какому полю сортируем
-      order = action.dataset.value; // в каком направлении
+      field = action.dataset.field;
+      order = action.dataset.value;
 
       // сбрасываем сортировку остальных колонок
       columns.forEach((column) => {

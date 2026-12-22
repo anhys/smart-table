@@ -1,14 +1,14 @@
 const BASE_URL = 'https://webinars.webdev.education-services.ru/sp7-api';
 
 export function initData() {
-  // переменные для кеширования данных
+  // кешированные справочники и результат последнего запроса
   let sellers;
   let customers;
   let lastResult;
   let lastQuery;
 
-  // приведение серверных строк к виду, который нужен нашей таблице
-  const mapRecords = (data) => data.map((item) => ({
+  // приведение серверных строк к виду, который нужен таблице
+  const mapRecords = (records) => records.map((item) => ({
     id: item.receipt_id,
     date: item.date,
     seller: sellers[item.seller_id],
@@ -16,7 +16,7 @@ export function initData() {
     total: item.total_amount,
   }));
 
-  // получение индексов: запрашиваем один раз, дальше отдаём из кеша
+  // справочники запрашиваем один раз, дальше отдаём из кеша
   const getIndexes = async () => {
     if (!sellers || !customers) {
       [sellers, customers] = await Promise.all([
@@ -27,9 +27,9 @@ export function initData() {
     return { sellers, customers };
   };
 
-  // получение записей о продажах: isUpdated позволяет запросить данные мимо кеша
+  // записи о продажах: isUpdated позволяет запросить данные мимо кеша
   const getRecords = async (query, isUpdated = false) => {
-    const qs = new URLSearchParams(query); // объект параметров → query-часть url
+    const qs = new URLSearchParams(query);
     const nextQuery = qs.toString();
 
     if (lastQuery === nextQuery && !isUpdated) {
@@ -38,7 +38,7 @@ export function initData() {
 
     const response = await fetch(`${BASE_URL}/records?${nextQuery}`);
     if (!response.ok) {
-      const message = await response.text(); // в теле ошибки сервер объясняет причину
+      const message = await response.text(); // сервер объясняет причину в теле ответа
       throw new Error(`Сервер ответил ${response.status}: ${message}`);
     }
     const records = await response.json();
