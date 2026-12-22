@@ -37,7 +37,7 @@ async function render(action) {
 
   query = applySearching(query, state, action);
   query = applyFiltering(query, state, action);
-  // query = applySorting(query, state, action); // вернём на шаге 6
+  query = applySorting(query, state, action);
   query = applyPagination(query, state, action); // параметры страниц — до запроса
 
   const { total, items } = await api.getRecords(query);
