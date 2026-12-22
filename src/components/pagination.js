@@ -1,18 +1,15 @@
 import { getPages } from '../lib/utils.js';
 
 export const initPagination = ({ pages, fromRow, toRow, totalRows }, createPage) => {
-  // готовим шаблон кнопки страницы и очищаем контейнер
   const pageSample = pages.firstElementChild;
   const pageTemplate = pageSample.cloneNode(true);
   pageSample.remove();
 
-  // число страниц при последней отрисовке: нужно для действий next и last
   let pageCount = 1;
 
-  // первый этап: формируем параметры запроса до получения данных
   const applyPagination = (query, state, action) => {
     const limit = state.rowsPerPage;
-    let page = query.page ?? state.page; // страницу мог сбросить поиск или фильтр
+    let page = query.page ?? state.page;
 
     if (action) {
       switch (action.name) {
@@ -31,7 +28,7 @@ export const initPagination = ({ pages, fromRow, toRow, totalRows }, createPage)
       }
     }
 
-    page = Math.max(1, page); // при пустом результате страниц нет, но номер не бывает нулевым
+    page = Math.max(1, page);
 
     return Object.assign({}, query, {
       limit,
@@ -39,7 +36,6 @@ export const initPagination = ({ pages, fromRow, toRow, totalRows }, createPage)
     });
   };
 
-  // второй этап: перерисовываем пагинатор по данным, полученным с сервера
   const updatePagination = (total, { page, limit }) => {
     pageCount = Math.ceil(total / limit);
 

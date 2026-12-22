@@ -11,14 +11,12 @@ export function initSorting(columns) {
       field = action.dataset.field;
       order = action.dataset.value;
 
-      // сбрасываем сортировку остальных колонок
       columns.forEach((column) => {
         if (column.dataset.field !== action.dataset.field) {
           column.dataset.value = 'none';
         }
       });
     } else {
-      // действие было не по сортировке — берём текущее состояние из кнопок
       columns.forEach((column) => {
         if (column.dataset.value !== 'none') {
           field = column.dataset.field;
@@ -28,7 +26,7 @@ export function initSorting(columns) {
     }
 
     if (!field || order === 'none') {
-      return query; // сортировка не выбрана — параметр не добавляем
+      return query;
     }
 
     const sort = `${field}:${order}`;

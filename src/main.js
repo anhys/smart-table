@@ -10,14 +10,10 @@ import { initFiltering } from './components/filtering.js';
 
 const api = initData();
 
-/**
- * Сбор и обработка полей из таблицы
- * @returns {Object}
- */
 function collectState() {
   const state = processFormData(new FormData(sampleTable.container));
-  const rowsPerPage = parseInt(state.rowsPerPage, 10); // число строк на странице
-  const page = parseInt(state.page ?? 1, 10); // страница не выбрана — считаем первой
+  const rowsPerPage = parseInt(state.rowsPerPage, 10);
+  const page = parseInt(state.page ?? 1, 10);
 
   return {
     ...state,
@@ -26,13 +22,9 @@ function collectState() {
   };
 }
 
-/**
- * Перерисовка состояния таблицы при любых изменениях
- * @param {HTMLButtonElement?} action
- */
 async function render(action) {
-  const state = collectState(); // состояние полей из таблицы
-  let query = {}; // параметры запроса к серверу
+  const state = collectState();
+  let query = {};
 
   query = applySearching(query, state, action);
   query = applyFiltering(query, state, action);
@@ -40,7 +32,7 @@ async function render(action) {
   query = applyPagination(query, state, action);
 
   const { total, items } = await api.getRecords(query);
-  updatePagination(total, query); // пагинатор рисуем после ответа
+  updatePagination(total, query);
   sampleTable.render(items);
 }
 
@@ -78,9 +70,6 @@ const { applyFiltering, updateIndexes } = initFiltering(sampleTable.filter.eleme
 const appRoot = document.querySelector('#app');
 appRoot.appendChild(sampleTable.container);
 
-/**
- * Подготовка перед первой отрисовкой: справочники нужны и таблице, и селекту продавцов
- */
 async function init() {
   const indexes = await api.getIndexes();
   updateIndexes(sampleTable.filter.elements, {

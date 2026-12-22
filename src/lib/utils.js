@@ -1,8 +1,3 @@
-/**
- * Клонирует шаблон и собирает все элементы с атрибутом data-name
- * @param {string} templateId - ID шаблона в документе
- * @returns {{container: Node, elements: Object}}
- */
 export function cloneTemplate(templateId) {
   const template = document.getElementById(templateId);
   const clone = template.content.firstElementChild.cloneNode(true);
@@ -17,11 +12,6 @@ export function cloneTemplate(templateId) {
   };
 }
 
-/**
- * Преобразует объект FormData в обычный объект (только одиночные значения)
- * @param {FormData} formData
- * @returns {Object}
- */
 export function processFormData(formData) {
   return Array.from(formData.entries()).reduce((result, [key, value]) => {
     result[key] = value;
@@ -29,13 +19,6 @@ export function processFormData(formData) {
   }, {});
 }
 
-/**
- * Возвращает массив номеров страниц, центрированный вокруг текущей страницы
- * @param {number} currentPage - текущая активная страница
- * @param {number} maxPage - максимальный доступный номер страницы
- * @param {number} limit - сколько номеров показывать
- * @returns {number[]}
- */
 export function getPages(currentPage, maxPage, limit) {
   currentPage = Math.max(1, Math.min(maxPage, currentPage));
   limit = Math.min(maxPage, limit);

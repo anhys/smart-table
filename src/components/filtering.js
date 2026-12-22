@@ -1,11 +1,5 @@
-// сервер ждёт дату в формате YYYY-MM-DD, где * заменяет один любой символ
 const DATE_MASK = '****-**-**';
 
-/**
- * Собирает из введённого значения маску даты: 2024-05 → 2024-05-**
- * @param {string} value
- * @returns {string}
- */
 function makeDateMask(value) {
   const digits = [];
   for (const char of value) {
@@ -30,7 +24,6 @@ function makeDateMask(value) {
 }
 
 export function initFiltering(elements) {
-  // заполняем выпадающие списки опциями после получения справочников
   const updateIndexes = (elements, indexes) => {
     Object.keys(indexes).forEach((elementName) => {
       const select = elements[elementName];
@@ -45,18 +38,15 @@ export function initFiltering(elements) {
     });
   };
 
-  // параметры фильтра при прошлом вызове: нужны, чтобы сбрасывать страницу
   let lastFilter = '';
 
   const applyFiltering = (query, state, action) => {
-    // очистка поля по кнопке-крестику
     if (action && action.name === 'clear') {
       const wrapper = action.parentElement;
       const input = wrapper.querySelector('input');
       input.value = '';
     }
 
-    // собираем непустые поля фильтра в параметры вида filter[имя]
     const filter = {};
     Object.keys(elements).forEach((key) => {
       const element = elements[key];
@@ -70,7 +60,7 @@ export function initFiltering(elements) {
 
       let value = element.value;
       if (element.name === 'date') {
-        value = makeDateMask(value); // сервер принимает только полную маску
+        value = makeDateMask(value); 
       }
       filter[`filter[${element.name}]`] = value;
     });
@@ -81,7 +71,7 @@ export function initFiltering(elements) {
 
     const nextQuery = Object.assign({}, query, filter);
     if (isFilterChanged) {
-      nextQuery.page = 1; // набор фильтров поменялся — смотрим с первой страницы
+      nextQuery.page = 1;
     }
     return nextQuery;
   };

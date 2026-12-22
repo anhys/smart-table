@@ -1,13 +1,11 @@
 const BASE_URL = 'https://webinars.webdev.education-services.ru/sp7-api';
 
 export function initData() {
-  // кешированные справочники и результат последнего запроса
   let sellers;
   let customers;
   let lastResult;
   let lastQuery;
 
-  // приведение серверных строк к виду, который нужен таблице
   const mapRecords = (records) => records.map((item) => ({
     id: item.receipt_id,
     date: item.date,
@@ -16,7 +14,6 @@ export function initData() {
     total: item.total_amount,
   }));
 
-  // справочники запрашиваем один раз, дальше отдаём из кеша
   const getIndexes = async () => {
     if (!sellers || !customers) {
       [sellers, customers] = await Promise.all([
@@ -27,18 +24,17 @@ export function initData() {
     return { sellers, customers };
   };
 
-  // записи о продажах: isUpdated позволяет запросить данные мимо кеша
   const getRecords = async (query, isUpdated = false) => {
     const qs = new URLSearchParams(query);
     const nextQuery = qs.toString();
 
     if (lastQuery === nextQuery && !isUpdated) {
-      return lastResult; // параметры не поменялись — отдаём сохранённые данные
+      return lastResult;
     }
 
     const response = await fetch(`${BASE_URL}/records?${nextQuery}`);
     if (!response.ok) {
-      const message = await response.text(); // сервер объясняет причину в теле ответа
+      const message = await response.text();
       throw new Error(`Сервер ответил ${response.status}: ${message}`);
     }
     const records = await response.json();
