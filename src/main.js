@@ -1,6 +1,5 @@
 import './fonts/ys-display/fonts.css';
 import './style.css';
-import { data as sourceData } from './data/dataset_1.js';
 import { initData } from './data.js';
 import { processFormData } from './lib/utils.js';
 import { initTable } from './components/table.js';
@@ -9,8 +8,8 @@ import { initSearching } from './components/searching.js';
 import { initSorting } from './components/sorting.js';
 import { initFiltering } from './components/filtering.js';
 
-// Шаг 1: initData возвращает не данные, а объект с методами API
-const api = initData(sourceData);
+// Шаг 2: данные приходят с сервера, локальный датасет больше не нужен
+const api = initData();
 
 /**
  * Сбор и обработка полей из таблицы
@@ -42,7 +41,7 @@ async function render(action) {
   // result = applySorting(result, state, action);
   // result = applyPagination(result, state, action);
 
-  const { total, items } = await api.getRecords(query); // total понадобится на шаге 2
+  const { total, items } = await api.getRecords(query); // total понадобится на шаге 3
   sampleTable.render(items);
 }
 
@@ -75,11 +74,19 @@ const applySorting = initSorting([
   sampleTable.header.elements.sortByTotal,
 ]);
 
+// Шаг 0: список продавцов придёт с сервера асинхронно, поэтому инициализацию гасим
+// const applyFiltering = initFiltering(sampleTable.filter.elements, {
+//   searchBySeller: indexes.sellers,
+// });
+
 const appRoot = document.querySelector('#app');
 appRoot.appendChild(sampleTable.container);
 
+/**
+ * Подготовка перед первой отрисовкой: индексы нужны mapRecords
+ */
 async function init() {
-  const indexes = await api.getIndexes(); 
+  const indexes = await api.getIndexes(); // на шаге 3 передадим их в updateIndexes
 }
 
 init().then(render);
