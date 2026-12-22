@@ -1,19 +1,15 @@
 import './fonts/ys-display/fonts.css';
 import './style.css';
-
 import { data as sourceData } from './data/dataset_1.js';
-
 import { initData } from './data.js';
 import { processFormData } from './lib/utils.js';
-
 import { initTable } from './components/table.js';
-// @todo: подключение
 import { initPagination } from './components/pagination.js';
 import { initSearching } from './components/searching.js';
 import { initSorting } from './components/sorting.js';
 import { initFiltering } from './components/filtering.js';
 
-// Исходные данные используемые в render()
+// Исходные данные, используемые в render()
 const { data, ...indexes } = initData(sourceData);
 
 /**
@@ -38,13 +34,13 @@ function collectState() {
  */
 function render(action) {
   const state = collectState(); // состояние полей из таблицы
-  let result = [...data]; // копируем для последующего изменения
+  let result = [...data]; // копия всех строк без обработки
 
-  // @todo: использование
-  result = applySearching(result, state, action);
-  result = applyFiltering(result, state, action);
-  result = applySorting(result, state, action);
-  result = applyPagination(result, state, action);
+  // Шаг 0: локальная обработка отключена, будем возвращать по одному компоненту
+  // result = applySearching(result, state, action);
+  // result = applyFiltering(result, state, action);
+  // result = applySorting(result, state, action);
+  // result = applyPagination(result, state, action);
 
   sampleTable.render(result);
 }
@@ -59,7 +55,6 @@ const sampleTable = initTable(
   render,
 );
 
-// @todo: инициализация
 const applySearching = initSearching('search');
 
 const applyPagination = initPagination(
@@ -79,11 +74,11 @@ const applySorting = initSorting([
   sampleTable.header.elements.sortByTotal,
 ]);
 
-const applyFiltering = initFiltering(sampleTable.filter.elements, {
-  searchBySeller: indexes.sellers,
-});
+// Шаг 0: список продавцов придёт с сервера асинхронно, поэтому инициализацию гасим
+// const applyFiltering = initFiltering(sampleTable.filter.elements, {
+//   searchBySeller: indexes.sellers,
+// });
 
 const appRoot = document.querySelector('#app');
 appRoot.appendChild(sampleTable.container);
-
 render();
