@@ -9,8 +9,8 @@ import { initSearching } from './components/searching.js';
 import { initSorting } from './components/sorting.js';
 import { initFiltering } from './components/filtering.js';
 
-// Исходные данные, используемые в render()
-const { data, ...indexes } = initData(sourceData);
+// Шаг 1: initData возвращает не данные, а объект с методами API
+const api = initData(sourceData);
 
 /**
  * Сбор и обработка полей из таблицы
@@ -32,9 +32,9 @@ function collectState() {
  * Перерисовка состояния таблицы при любых изменениях
  * @param {HTMLButtonElement?} action
  */
-function render(action) {
+async function render(action) {
   const state = collectState(); // состояние полей из таблицы
-  let result = [...data]; // копия всех строк без обработки
+  let query = {}; // здесь будем собирать параметры запроса
 
   // Шаг 0: локальная обработка отключена, будем возвращать по одному компоненту
   // result = applySearching(result, state, action);
@@ -42,7 +42,8 @@ function render(action) {
   // result = applySorting(result, state, action);
   // result = applyPagination(result, state, action);
 
-  sampleTable.render(result);
+  const { total, items } = await api.getRecords(query); // total понадобится на шаге 2
+  sampleTable.render(items);
 }
 
 const sampleTable = initTable(
@@ -74,11 +75,11 @@ const applySorting = initSorting([
   sampleTable.header.elements.sortByTotal,
 ]);
 
-// Шаг 0: список продавцов придёт с сервера асинхронно, поэтому инициализацию гасим
-// const applyFiltering = initFiltering(sampleTable.filter.elements, {
-//   searchBySeller: indexes.sellers,
-// });
-
 const appRoot = document.querySelector('#app');
 appRoot.appendChild(sampleTable.container);
-render();
+
+async function init() {
+  const indexes = await api.getIndexes(); 
+}
+
+init().then(render);
