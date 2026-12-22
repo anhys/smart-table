@@ -1,19 +1,20 @@
-import { rules, createComparison } from '../lib/compare.js';
-
 export function initSearching(searchField) {
-  // #5.1 — настроить компаратор для поиска
-  // Правило поиска: берём значение из поля searchField (это "search"),
-  // ищем его в полях date, customer, seller, регистр не учитываем
-  const searchRule = rules.searchMultipleFields(
-    searchField,
-    ['date', 'customer', 'seller'],
-    false,
-  );
+  // поисковая строка при прошлом вызове: нужна, чтобы сбрасывать страницу
+  let lastSearch = '';
 
-  const compare = createComparison(['skipEmptyTargetValues'], [searchRule]);
+  return (query, state, action) => {
+    const searchValue = state[searchField] ?? '';
+    const search = searchValue.trim(); // случайный пробел не должен менять выдачу
+    const isSearchChanged = search !== lastSearch;
+    lastSearch = search;
 
-  return (data, state, action) => {
-    // #5.2 — применить компаратор к данным
-    return data.filter((row) => compare(row, state));
+    const nextQuery = Object.assign({}, query);
+    if (search) {
+      nextQuery.search = search; // сервер ищет по дате, покупателю и продавцу
+    }
+    if (isSearchChanged) {
+      nextQuery.page = 1; // новая строка поиска — смотрим с первой страницы
+    }
+    return nextQuery;
   };
 }

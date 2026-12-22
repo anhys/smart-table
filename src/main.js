@@ -35,7 +35,7 @@ async function render(action) {
   const state = collectState(); // состояние полей из таблицы
   let query = {}; // здесь формируем параметры запроса
 
-  // query = applySearching(query, state, action); // вернём на шаге 5
+  query = applySearching(query, state, action);
   query = applyFiltering(query, state, action);
   // query = applySorting(query, state, action); // вернём на шаге 6
   query = applyPagination(query, state, action); // параметры страниц — до запроса
