@@ -8,7 +8,7 @@ import { initSearching } from './components/searching.js';
 import { initSorting } from './components/sorting.js';
 import { initFiltering } from './components/filtering.js';
 
-// Шаг 2: данные приходят с сервера, локальный датасет больше не нужен
+// данные приходят с сервера, локальный датасет больше не нужен
 const api = initData();
 
 /**
@@ -33,15 +33,16 @@ function collectState() {
  */
 async function render(action) {
   const state = collectState(); // состояние полей из таблицы
-  let query = {}; // здесь будем собирать параметры запроса
+  let query = {}; // здесь формируем параметры запроса
 
-  // Шаг 0: локальная обработка отключена, будем возвращать по одному компоненту
+  // Шаг 0: остальные компоненты вернём по одному
   // result = applySearching(result, state, action);
   // result = applyFiltering(result, state, action);
   // result = applySorting(result, state, action);
-  // result = applyPagination(result, state, action);
+  query = applyPagination(query, state, action); // параметры страниц — до запроса
 
-  const { total, items } = await api.getRecords(query); // total понадобится на шаге 3
+  const { total, items } = await api.getRecords(query);
+  updatePagination(total, query); // пагинатор — после ответа
   sampleTable.render(items);
 }
 
@@ -57,7 +58,7 @@ const sampleTable = initTable(
 
 const applySearching = initSearching('search');
 
-const applyPagination = initPagination(
+const { applyPagination, updatePagination } = initPagination(
   sampleTable.pagination.elements,
   (el, page, isCurrent) => {
     const input = el.querySelector('input');
@@ -86,7 +87,7 @@ appRoot.appendChild(sampleTable.container);
  * Подготовка перед первой отрисовкой: индексы нужны mapRecords
  */
 async function init() {
-  const indexes = await api.getIndexes(); // на шаге 3 передадим их в updateIndexes
+  const indexes = await api.getIndexes(); // на шаге 4 передадим их в updateIndexes
 }
 
 init().then(render);
